@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: определи уровень развития сотрудника</title>
+<style>
+  :root{
+    --teal:#00504E; --orange:#EE4923; --ink:#00313C; --grey:#64717B;
+    --lgrey:#E9EDEC; --bg:#F4F7F6; --white:#fff;
+    --green:#1E8E5A; --greenbg:#E4F4EC; --red:#C0392B; --redbg:#FBE9E6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Geologica','Calibri',system-ui,-apple-system,Arial,sans-serif;line-height:1.5;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 0 48px;}
+  header{background:var(--teal);color:#fff;padding:28px 22px 24px;}
+  header .kicker{color:var(--orange);font-weight:700;letter-spacing:.04em;font-size:13px;text-transform:uppercase;margin:0 0 6px;}
+  header h1{margin:0 0 8px;font-size:24px;line-height:1.25;}
+  header p{margin:0;font-size:14px;opacity:.9;}
+  .card{background:var(--white);border-radius:16px;padding:20px 20px;margin:16px 16px 0;
+    box-shadow:0 1px 3px rgba(0,49,60,.08);}
+  .lead h2{margin:0 0 8px;font-size:19px;color:var(--teal);}
+  .lead p{margin:0 0 10px;font-size:15px;}
+  .legend{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;}
+  .legend .lv{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;}
+  .legend .tag{flex:0 0 auto;font-weight:700;color:#fff;border-radius:8px;padding:2px 8px;font-size:13px;}
+  .t1{background:var(--orange);} .t2{background:#E08A2E;} .t3{background:#2E7DA8;} .t4{background:var(--teal);}
+  .btn{display:inline-block;border:none;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:700;
+    cursor:pointer;font-family:inherit;}
+  .btn-primary{background:var(--orange);color:#fff;}
+  .btn-ghost{background:var(--lgrey);color:var(--ink);}
+  .center{text-align:center;}
+  .progress{height:6px;background:var(--lgrey);border-radius:6px;overflow:hidden;margin:0 16px 0;}
+  .bar{height:100%;width:0;background:var(--orange);transition:width .25s;}
+  .qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--grey);margin-bottom:10px;}
+  .emp{background:var(--bg);border-left:4px solid var(--teal);border-radius:0 10px 10px 0;padding:14px 15px;font-size:15.5px;margin-bottom:16px;}
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{text-align:left;border:2px solid var(--lgrey);background:#fff;border-radius:12px;padding:13px 14px;font-size:15px;
+    cursor:pointer;font-family:inherit;color:var(--ink);display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,background .15s;}
+  .opt .lvtag{flex:0 0 auto;font-weight:700;color:#fff;border-radius:7px;padding:1px 7px;font-size:13px;}
+  .opt .lvtag.o1{background:var(--orange);} .opt .lvtag.o2{background:#E08A2E;}
+  .opt .lvtag.o3{background:#2E7DA8;} .opt .lvtag.o4{background:var(--teal);}
+  .opt:hover:not(:disabled){border-color:var(--teal);}
+  .opt:disabled{cursor:default;}
+  .opt.correct{border-color:var(--green);background:var(--greenbg);}
+  .opt.wrong{border-color:var(--red);background:var(--redbg);}
+  .opt.dim{opacity:.6;}
+  .fb{display:none;margin-top:16px;border-radius:12px;padding:14px 15px;font-size:14.5px;}
+  .fb.show{display:block;}
+  .fb.ok{background:var(--greenbg);border:1px solid var(--green);}
+  .fb.no{background:var(--redbg);border:1px solid var(--red);}
+  .fb .verdict{font-weight:700;margin-bottom:6px;font-size:15px;}
+  .fb.ok .verdict{color:var(--green);} .fb.no .verdict{color:var(--red);}
+  .fb .why{margin:0 0 10px;}
+  .fb .why b{color:var(--teal);}
+  .nav{display:flex;justify-content:flex-end;margin-top:16px;}
+  .res-score{font-size:46px;font-weight:800;color:var(--teal);text-align:center;margin:6px 0 2px;}
+  .res-of{text-align:center;color:var(--grey);font-size:15px;margin-bottom:14px;}
+  .grade{text-align:center;font-size:16px;font-weight:700;margin:0 0 16px;}
+  .rev{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px;}
+  .rev .r{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:10px;background:var(--bg);}
+  .rev .mark{flex:0 0 auto;font-weight:800;}
+  .rev .mark.g{color:var(--green);} .rev .mark.r{color:var(--red);}
+  .hidden{display:none;}
+  /* --- матрица уровней --- */
+  .matrix-wrap{display:inline-block;width:100%;max-width:560px;margin:4px auto 0;}
+  .mx{display:grid;grid-template-columns:30px 1fr 1fr;grid-template-rows:1fr 1fr 30px;gap:10px;}
+  .mx .yaxis{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:center;}
+  .mx .yaxis span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;color:var(--orange);
+    font-size:13px;letter-spacing:.06em;text-transform:uppercase;}
+  .mx .xaxis{grid-column:2 / span 2;grid-row:3;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:var(--teal);font-size:13px;letter-spacing:.06em;text-transform:uppercase;}
+  .quad{position:relative;border:1.5px solid var(--lgrey);border-radius:14px;padding:14px 14px 13px;background:#fff;min-height:118px;}
+  .quad .qtag{position:absolute;top:10px;right:12px;font-weight:800;font-size:17px;}
+  .quad.q1 .qtag{color:var(--orange);} .quad.q2 .qtag{color:#E08A2E;}
+  .quad.q3 .qtag{color:#2E7DA8;} .quad.q4 .qtag{color:var(--teal);}
+  .quad .qrow{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);margin-top:20px;font-weight:600;}
+  .quad .qrow .up{color:var(--green);font-weight:900;} .quad .qrow .dn{color:var(--orange);font-weight:900;}
+  .quad .qname{margin-top:9px;font-size:12.5px;color:var(--grey);line-height:1.35;}
+  
+  footer{text-align:center;color:var(--grey);font-size:12.5px;margin-top:22px;padding:0 16px;}
+  @media print{header,.btn,.nav{display:none!important;} .card{box-shadow:none;border:1px solid #ddd;} body{background:#fff;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Тренинг «От управленческой роли к конкретным действиям»</p>
+    <h1>Определи уровень развития сотрудника</h1>
+    <p>10 ситуаций. По описанию определите уровень профессионального развития (готовности) сотрудника именно в этой задаче.</p>
+  </header>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="card lead">
+      <h2>Как оценивать</h2>
+      <p>Уровень развития — это не «хороший или плохой сотрудник», а сочетание двух признаков <b>по конкретной задаче</b>: компетентности (умеет ли делать) и готовности (уверен ли, хочет ли брать ответственность).</p>
+      <div class="center"><div class="matrix-wrap" id="introMatrix"></div></div>
+      <p style="margin-top:12px;color:var(--grey);font-size:13.5px">Оценивайте человека по этой задаче, а не по личности и не по стажу в целом. После выбора система покажет, верно ли, и объяснит почему.</p>
+      <div class="center" style="margin-top:14px"><button class="btn btn-primary" id="startBtn">Начать тренажёр</button></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="hidden">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="card">
+      <div class="qhead"><span id="qnum"></span><span id="qcount"></span></div>
+      <div class="emp" id="emp"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <div class="nav"><button class="btn btn-primary hidden" id="nextBtn">Далее</button></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="hidden">
+    <div class="card">
+      <div class="res-score" id="rScore"></div>
+      <div class="res-of" id="rOf"></div>
+      <p class="grade" id="rGrade"></p>
+      <div class="sec" style="font-weight:700;color:var(--teal);margin-bottom:6px">Разбор ответов</div>
+      <div class="rev" id="rRev"></div>
+      <div class="center" style="margin-top:16px"><button class="btn btn-ghost" id="restartBtn">Пройти заново</button></div>
+    </div>
+  </div>
+
+  <footer>Тренинг практических управленческих навыков · филиал ТЭЦ-10</footer>
+</div>
+
+<script>
+const LEVELS=["Р1","Р2","Р3","Р4"];
+const AXIS=["высокая мотивация и низкие умения","низкая мотивация и низкие умения","низкая мотивация и высокое умение","высокая мотивация и высокое умение"];
+// a = правильный индекс 0..3
+const DATA=[
+ {e:"Новый сотрудник, два месяца в ремслужбе. Получил первую самостоятельную заявку на устранение дефекта. Горит желанием, задаёт много вопросов, но порядок работ и требования наряда-допуска знает пока по общему описанию.",a:0,
+  w:"<b>Р1 — не умеет, но замотирован.</b> Желание высокое, а компетентности в этой конкретной задаче ещё нет: не знает порядка и требований. Это Р1, а не Р2: Р2 появляется, когда часть навыка уже сформирована и человек споткнулся. Здесь навыка почти нет, зато есть энтузиазм — нужен чёткий инструктаж и проверка первых шагов."},
+ {e:"Специалист третий год ведёт привычные переключения без замечаний. Когда его попросили подготовить нового работника, он растерялся: «я делаю, но объяснять не умею, вдруг научу не так». Работу свою делает уверенно.",a:2,
+  w:"<b>Р3 — умеет, но неуверен в новой роли.</b> По своей основной работе это Р4, но задача «обучать другого» для него новая: компетентность есть, а уверенности и готовности брать ответственность за обучение нет. Уровень оценивается по задаче, а не по человеку. Здесь нужна поддержка и вовлечение, а не инструктаж."},
+ {e:"Молодой инженер сам вызвался вести участок учёта. Уверен, что всё понял после одного совещания, но ни разу не заполнял отчётность сам и не знает, куда обращаться при сбое. Готов действовать сразу.",a:0,
+  w:"<b>Р1 — не умеет, но замотирован.</b> Классическая ловушка: внешняя уверенность принимается за компетентность. Реального опыта выполнения нет — это неосознанная некомпетентность, Р1. Ставить ему Р2 или Р3 нельзя: он ещё не сталкивался с трудностями задачи и не умеет её делать. Нужны ясные инструкции и короткие проверки."},
+ {e:"Опытный мастер хорошо знает процесс. После двух разборов на комиссии за оформленные с опечатками акты стал избегать брать на себя оформление и перекладывает его на коллег, хотя делает это умеет.",a:2,
+  w:"<b>Р3 — компетентен, но не готов брать ответственность.</b> Навык оформления есть, просела готовность отвечать за результат после негативного опыта. Это не Р2: Р2 — когда не хватает самого умения, а тут умение на месте и нужна поддержка, чтобы вернуть готовность, а не переобучение."},
+ {e:"Сотрудник переведён на новое оборудование. Старое он вёл безупречно и самостоятельно годами. По новому — делает первые шаги с подсказкой, интерес есть, но ошибок пока много.",a:0,
+  w:"<b>Р1 по новой задаче.</b> Тот же человек, который по старому оборудованию был Р4. Уровень привязан к конкретной задаче: новое оборудование — новая компетентность, её пока нет. Это главный пример того, почему нельзя ставить уровень «по человеку в целом» или по стажу."},
+ {e:"Инженер освоил новую методику расчётов наполовину: базовые случаи считает верно, но после пары ошибок в нестандартной ситуации засомневался и теперь по каждому шагу зовёт коллегу, хотя в целом справляется.",a:1,
+  w:"<b>Р2 — умеет частично, уверенность просела.</b> Часть навыка сформирована (базовые случаи считает), но после трудностей он потерял уверенность и требует и направления, и поддержки одновременно. Это и есть Р2: нужен наставнический стиль — объяснять логику и одновременно поддерживать."},
+ {e:"Специалист года вёл участок, потом долго подменял руководителя и вернулся перегруженным. Знания и навыки на месте, ошибки не допускает, но на обычные задачи реагирует раздражённо, делает «для галочки» и не хочет брать ничего нового.",a:2,
+  w:"<b>Р3 — компетентен, но готовность и желание просели.</b> Умение полностью на месте, ошибок нет — значит не Р1 и не Р2 (там не хватает самого навыка). Проблема в готовности: выгорание сняло мотивацию и желание отвечать. Это Р3: переучивать не нужно, нужно вовлекать, выслушивать и возвращать смысл и ответственность."},
+ {e:"Ведущий энергетик участка сам ведёт сложные аварии, сам расставляет людей и сам сообщает руководителю о рисках до того, как они станут проблемой. Стабильно, год за годом, без напоминаний.",a:3,
+  w:"<b>Р4 — умеет, уверен, стабильно отвечает.</b> Высокая компетентность совпала с устойчивой готовностью брать ответственность: сам инициирует, сам предупреждает о рисках. Здесь уместен делегирующий стиль: согласованный результат и контрольные точки, без контроля каждого шага."},
+ {e:"Сотрудник раньше выполнял задачу, но всё время под постоянной подсказкой руководителя. Когда подсказку убрали, впервые остался один и сделал с существенной ошибкой. Теперь говорит: «я не смогу без вас, раньше же вы проверяли каждый шаг».",a:1,
+  w:"<b>Р2 — умение не перешло в самостоятельность.</b> Постоянная помощь не дала сформироваться уверенности: навык наполовину есть, но человек не верит, что справится сам, и отказывается брать задачу. Это Р2, а не Р1 (что-то он всё-таки умеет) и не Р3 (уверенности в своём умении нет). Нужны обучение первых самостоятельных шагов и поддержка с контрольными точками."},
+ {e:"Инженер давно и уверенно ведёт свою отчётность, ошибок не допускает, сроки не срывает. Когда ему дали эту же отчётность за присоединённый участок, он сказал: «привычный формат, справлюсь, сам сообщу, если упрусь в нестыковку».",a:3,
+  w:"<b>Р4 — умеет, уверен, сам отвечает за результат.</b> Задача для него привычна по формату, компетентность подтверждена стабильной работой, и он сам берёт ответственность и сам предупреждает о рисках — это признак зрелости. Здесь уместен делегирующий стиль: согласованный результат и точка сверки, без контроля каждого шага."}
+];
+const OPTS=[
+ "Р1 — высокая мотивация и низкие умения",
+ "Р2 — низкая мотивация и низкие умения",
+ "Р3 — низкая мотивация и высокое умение",
+ "Р4 — высокая мотивация и высокое умение"
+];
+let i=0, answers=Array(DATA.length).fill(null);
+const $=id=>document.getElementById(id);
+// --- матрица уровней (опорная схема) ---
+const QUADS=[
+ {tag:"Р1",cls:"q1",mot:["up","высокая мотивация"],sk:["dn","низкие умения"],name:"Не умеет, но замотирован"},
+ {tag:"Р4",cls:"q4",mot:["up","высокая мотивация"],sk:["up","высокое умение"],name:"Умеет, уверен, отвечает"},
+ {tag:"Р2",cls:"q2",mot:["dn","низкая мотивация"],sk:["dn","низкие умения"],name:"Умеет частично, уверенность просела"},
+ {tag:"Р3",cls:"q3",mot:["dn","низкая мотивация"],sk:["up","высокое умение"],name:"Умеет, но не готов отвечать"}
+];
+function quad(q){
+  const ar=k=>q[k][0]==="up"?'<span class="up">▲</span>':'<span class="dn">▼</span>';
+  return '<div class="quad '+q.cls+'"><span class="qtag">'+q.tag+'</span>'+
+    '<div class="qrow">'+ar("mot")+' '+q.mot[1]+'</div>'+
+    '<div class="qrow">'+ar("sk")+' '+q.sk[1]+'</div>'+
+    '<div class="qname">'+q.name+'</div></div>';
+}
+function buildMatrix(el){
+  if(!el) return;
+  el.innerHTML='<div class="mx">'+
+    '<div class="yaxis"><span>Мотивация</span></div>'+
+    quad(QUADS[0])+quad(QUADS[1])+quad(QUADS[2])+quad(QUADS[3])+
+    '<div class="xaxis">Компетентность</div>'+
+  '</div>';
+}
+buildMatrix($("introMatrix"));
+function show(id){["intro","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0);}
+function renderQ(){
+  const d=DATA[i];
+  $("qnum").textContent="Ситуация "+(i+1);
+  $("qcount").textContent=(i+1)+" из "+DATA.length;
+  $("bar").style.width=(i/DATA.length*100)+"%";
+  $("emp").textContent=d.e;
+  const box=$("opts"); box.innerHTML="";
+  OPTS.forEach((txt,idx)=>{
+    const b=document.createElement("button");
+    b.className="opt";
+    b.innerHTML='<span class="lvtag o'+(idx+1)+'">'+LEVELS[idx]+'</span><span>'+txt+'</span>';
+    b.onclick=()=>choose(idx,b);
+    box.appendChild(b);
+  });
+  $("fb").className="fb"; $("fb").innerHTML="";
+  $("nextBtn").classList.add("hidden");
+}
+function choose(idx,btn){
+  const d=DATA[i]; answers[i]=idx;
+  const opts=[...$("opts").children];
+  opts.forEach((o,k)=>{
+    o.disabled=true;
+    if(k===d.a) o.classList.add("correct");
+    else if(k===idx) o.classList.add("wrong");
+    else o.classList.add("dim");
+  });
+  const ok=idx===d.a;
+  const fb=$("fb");
+  fb.className="fb show "+(ok?"ok":"no");
+  fb.innerHTML='<div class="verdict">'+(ok?"Верно":"Неверно — правильный ответ "+LEVELS[d.a]+" ("+AXIS[d.a]+")")+'</div>'+
+    '<p class="why">'+d.w+'</p>'+
+    '<div class="nav"><button class="btn '+(ok?"btn-ghost":"btn-primary")+'" id="contBtn">'+
+    (i<DATA.length-1?"Далее":"Показать результат")+'</button></div>';
+  $("contBtn").onclick=next;
+  $("nextBtn").classList.remove("hidden"); // spacer no-op
+  $("nextBtn").classList.add("hidden");
+}
+function next(){
+  i++;
+  if(i<DATA.length){renderQ();}
+  else{renderResult();}
+}
+function renderResult(){
+  let correct=0; answers.forEach((a,k)=>{if(a===DATA[k].a)correct++;});
+  show("result");
+  $("rScore").textContent=correct+" / "+DATA.length;
+  $("rOf").textContent="правильных определений уровня";
+  let g;
+  if(correct>=9) g="Отличная калибровка: уровень почти всегда определяется по задаче, а не по человеку.";
+  else if(correct>=7) g="Хороший результат. Проверьте ситуации, где уровень ставили по личности или стажу сотрудника.";
+  else if(correct>=5) g="Есть над чем работать: частая ошибка — путать желание с умением и уверенность с компетентностью.";
+  else g="Стоит разобрать модель заново: уровень — это умение плюс готовность по конкретной задаче, а не оценка человека.";
+  $("rGrade").textContent=g;
+  const rev=$("rRev"); rev.innerHTML="";
+  DATA.forEach((d,k)=>{
+    const good=answers[k]===d.a;
+    const div=document.createElement("div"); div.className="r";
+    div.innerHTML='<span class="mark '+(good?"g":"r")+'">'+(good?"✓":"✕")+'</span>'+
+      '<span><b>Ситуация '+(k+1)+'.</b> Верный уровень — '+LEVELS[d.a]+'. '+
+      (answers[k]===null?"Вы не ответили.":"Вы выбрали "+LEVELS[answers[k]]+". ")+'</span>';
+    rev.appendChild(div);
+  });
+}
+$("startBtn").onclick=()=>{i=0;answers=Array(DATA.length).fill(null);show("quiz");renderQ();};
+$("restartBtn").onclick=()=>{i=0;answers=Array(DATA.length).fill(null);show("intro");};
+</script>
+</body>
+</html>
